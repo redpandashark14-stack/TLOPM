@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Life of Prophet Muhammad (PBUH)</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:100%; height:100%; overflow:hidden; font-family:system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+
+  body {
+    background:#020814;
+    color:#f5fbff;
+  }
+
+  /* PARALLAX BACKGROUND LAYERS */
+  .bg-layer {
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:-2;
+  }
+  .bg-gradient {
+    background:radial-gradient(circle at top, #1b4b7f 0%, #020814 55%, #000 100%);
+  }
+  .bg-stars {
+    background:
+      radial-gradient(circle at 10% 20%, rgba(255,255,255,0.15) 0, transparent 50%),
+      radial-gradient(circle at 80% 10%, rgba(255,255,255,0.12) 0, transparent 55%),
+      radial-gradient(circle at 30% 80%, rgba(255,255,255,0.08) 0, transparent 55%);
+    opacity:0.4;
+  }
+  .bg-horizon {
+    background:linear-gradient(to top, rgba(255,200,120,0.18), transparent 40%);
+  }
+
+  /* FULLSCREEN SLIDE */
+  .slide {
+    position:absolute;
+    top:0; left:0;
+    width:100vw; height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    opacity:0;
+    transform:translateX(40px);
+    pointer-events:none;
+    transition:opacity 0.6s ease, transform 0.6s ease;
+  }
+  .slide.active {
+    opacity:1;
+    transform:translateX(0);
+    pointer-events:auto;
+  }
+
+  /* MAIN CARD */
+  .card {
+    width:min(1100px, 92vw);
+    height:min(640px, 82vh);
+    padding:32px 40px;
+    border-radius:28px;
+    background:linear-gradient(135deg, rgba(7,30,60,0.92), rgba(10,60,90,0.92));
+    box-shadow:0 30px 80px rgba(0,0,0,0.7);
+    border:1px solid rgba(180,220,255,0.25);
+    display:flex;
+    flex-direction:column;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .card::before {
+    content:"";
+    position:absolute;
+    inset:auto -20%;
+    bottom:-40%;
+    height:55%;
+    background:
+      radial-gradient(circle at 10% 100%, rgba(255,255,255,0.12) 0, transparent 60%),
+      radial-gradient(circle at 90% 100%, rgba(255,255,255,0.12) 0, transparent 60%);
+    opacity:0.5;
+    pointer-events:none;
+  }
+
+  .card-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:18px;
+    position:relative;
+    z-index:2;
+  }
+
+  .title {
+    font-size:32px;
+    font-weight:700;
+    letter-spacing:0.06em;
+  }
+  .title.blend {
+    color:rgba(190,220,255,0.8);
+    text-shadow:0 0 18px rgba(0,0,0,0.7);
+  }
+
+  .subtitle {
+    font-size:16px;
+    opacity:0.85;
+    margin-top:4px;
+  }
+
+  .badge {
+    font-size:13px;
+    padding:6px 12px;
+    border-radius:999px;
+    border:1px solid rgba(200,230,255,0.4);
+    background:rgba(5,20,40,0.8);
+  }
+
+  .card-body {
+    flex:1;
+    display:flex;
+    gap:28px;
+    position:relative;
+    z-index:2;
+  }
+
+  .col {
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+  }
+
+  .info {
+    font-size:16px;
+    margin-bottom:10px;
+  }
+
+  .info strong { font-weight:600; }
+
+  .say {
+    margin-top:12px;
+    font-size:14px;
+    font-style:italic;
+    opacity:0.9;
+  }
+
+  .image-box {
+    width:100%;
+    max-height:320px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+  }
+  .image-box img {
+    max-width:100%;
+    max-height:100%;
+    object-fit:contain;
+    filter:drop-shadow(0 18px 40px rgba(0,0,0,0.7));
+  }
+
+  /* GRID 4 FOR SLIDE 7 */
+  .grid4 {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    grid-auto-rows:1fr;
+    gap:12px;
+    width:100%;
+    max-height:320px;
+  }
+  .grid4 img {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    border-radius:16px;
+    box-shadow:0 14px 30px rgba(0,0,0,0.6);
+  }
+
+  /* TITLE SLIDE & CONCLUSION SPECIAL LAYOUTS */
+  .centered {
+    justify-content:center;
+    text-align:left;
+  }
+  .big-title {
+    font-size:40px;
+    font-weight:800;
+    letter-spacing:0.12em;
+    margin-bottom:12px;
+  }
+  .big-subtitle {
+    font-size:18px;
+    opacity:0.9;
+    margin-bottom:20px;
+  }
+
+  .timeline {
+    margin-top:10px;
+    font-size:14px;
+  }
+  .timeline-item {
+    margin-bottom:6px;
+  }
+
+  /* ANIMATIONS: TEXT + IMAGE */
+  .hidden {
+    opacity:0;
+    transform:translateY(24px);
+  }
+  .fadeInUp {
+    animation:fadeInUp 0.7s ease-out forwards;
+  }
+  @keyframes fadeInUp {
+    to { opacity:1; transform:translateY(0); }
+  }
+
+  .rise {
+    animation:riseUp 0.9s cubic-bezier(0.18,0.9,0.25,1) forwards;
+  }
+  @keyframes riseUp {
+    0% { transform:translateY(120%); opacity:0; }
+    60% { transform:translateY(25%); opacity:1; }
+    100% { transform:translateY(0); opacity:1; }
+  }
+
+  /* NAVIGATION */
+  .nav {
+    position:fixed;
+    bottom:18px;
+    right:24px;
+    display:flex;
+    gap:10px;
+    z-index:5;
+  }
+  .nav button {
+    background:rgba(5,22,40,0.9);
+    color:#f5fbff;
+    border:1px solid rgba(190,220,255,0.5);
+    border-radius:999px;
+    padding:8px 16px;
+    cursor:pointer;
+    font-size:14px;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    transition:background 0.2s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .nav button:hover {
+    background:rgba(12,60,100,0.95);
+    transform:translateY(-1px);
+    box-shadow:0 8px 18px rgba(0,0,0,0.5);
+  }
+  .nav button:disabled {
+    opacity:0.35;
+    cursor:default;
+    box-shadow:none;
+    transform:none;
+  }
+  .nav-indicator {
+    position:fixed;
+    bottom:20px;
+    left:24px;
+    font-size:13px;
+    color:rgba(210,230,255,0.85);
+    z-index:5;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-layer bg-gradient"></div>
+<div class="bg-layer bg-stars"></div>
+<div class="bg-layer bg-horizon"></div>
+
+<!-- SLIDE 0: TITLE -->
+<div class="slide active" data-index="0">
+  <div class="card centered">
+    <div class="card-header">
+      <div>
+        <div class="big-title">THE LIFE OF PROPHET MUHAMMAD
+          <br>
+      (PBUH)</div>
+        <div class="big-subtitle">A journey of faith, patience, and mercy</div>
+      </div>
+      <div class="badge">Slide 1 / 9</div>
+    </div>
+    <div class="card-body">
+      <div class="col hidden">
+        <div class="info"><strong>Overview:</strong> We will explore his early life, the first revelation, the years in Mecca, the Hijrah to Medina, his leadership, the conquest of Mecca, and his final message.</div>
+        <div class="info"><strong>Goal:</strong> To see how his life changed history and how his character is a model for Muslims today.</div>
+        <div class="say">Say: We are going to follow his life step by step and see what we can learn from it.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 1 -->
+<div class="slide" data-index="1">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="title">Early Life (570–610 CE)</div>
+        <div class="subtitle">From orphaned child to “Al‑Amin” (The Trustworthy)</div>
+      </div>
+      <div class="badge">Slide 2 / 9</div>
+    </div>
+    <div class="card-body">
+      <div class="col">
+        <div class="image-box">
+          <img id="img1" src="Slide1.png" alt="Early life in Mecca">
+        </div>
+      </div>
+      <div class="col hidden">
+        <div class="info"><strong>Birth and family:</strong> Born in Mecca in 570 CE; he lost his parents at a young age and was raised by his grandfather and then his uncle.</div>
+        <div class="info"><strong>Character:</strong> Even before prophethood, he was known for honesty, kindness, and fairness—people trusted him with their most valuable belongings.</div>
+        <div class="info"><strong>Marriage:</strong> He married Khadijah bint Khuwaylid, a noble and wise businesswoman who supported him throughout his mission.</div>
+        <div class="say">Say: Even before becoming a prophet, he was known for honesty and kindness.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide" data-index="2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="title">First Revelation</div>
+        <div class="subtitle">The beginning of prophethood at age 40</div>
+      </div>
+      <div class="badge">Slide 3 / 9</div>
+    </div>
+    <div class="card-body">
+      <div class="col">
+        <div class="image-box">
+          <img id="img2" src="Slide2.png" alt="Cave of Hira">
+        </div>
+      </div>
+      <div class="col hidden">
+        <div class="info"><strong>Meditation in Hira:</strong> He would retreat to the Cave of Hira, reflecting on the world and seeking truth.</div>
+        <div class="info"><strong>Angel Jibreel:</strong> Angel Jibreel came with the first revelation, commanding him to “Read” (Iqra).</div>
+        <div class="info"><strong>Start of Islam:</strong> This moment marked the beginning of his mission to call people to worship one God.</div>
+        <div class="say">Say: This was the start of his mission to teach people to worship one God.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide" data-index="3">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="title blend">Preaching in Mecca</div>
+        <div class="subtitle">Patience under persecution</div>
+      </div>
+      <div class="badge">Slide 4 / 9</div>
+    </div>
+    <div class="card-body">
+      <div class="col">
+        <div class="image-box">
+          <img id="img3" src="Slide3.png" alt="Preaching in Mecca">
+        </div>
+      </div>
+      <div class="col hidden">
+        <div class="info"><strong>Message of Tawhid:</strong> He called people to believe in one God, to leave idols, and to live with justice and mercy.</div>
+        <div class="info"><strong>Opposition:</strong> Many leaders rejected him because they feared losing power and status.</div>
+        <div class="info"><strong>Persecution:</strong> Muslims were mocked, beaten, and boycotted, yet they remained firm in faith.</div>
+        <div class="say">Say: He and his followers suffered but never gave up.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide" data-index="4">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="title">Hijrah to Medina</div>
+        <div class="subtitle">622 CE — a new beginning</div>
+      </div>
+      <div class="badge">Slide 5 / 9</div>
+    </div>
+    <div class="card-body">
+      <div class="col">
+        <div class="image-box">
+          <img id="img4" src="Slide4.png" alt="Hijrah to Medina">
+        </div>
+      </div>
+      <div class="col hidden">
+        <div class="info"><strong>Migration:</strong> In 622 CE, he migrated from Mecca to Medina after years of persecution.</div>
+        <div class="info"><strong>New community:</strong> In Medina, he built a mosque and united the Muhajirun (migrants) and Ansar (helpers).</div>
+        <div class="info"><strong>Turning point:</strong> The Hijrah marks the start of the Islamic calendar and a new phase of strength for Muslims.</div>
+        <div class="say">Say: This was a turning point for Muslims.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide" data-index="5">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="title">Leader in Medina</div>
+        <div class="subtitle">Justice, mercy, and wise leadership</div>
+      </div>
+      <div class="badge">Slide 6 / 9</div>
+    </div>
+    <div class="card-body">
+      <div class="col">
+        <div class="image-box">
+          <img id="img5" src="Slide5.png" alt="Leader in Medina">
+        </div>
+      </div>
+      <div class="col hidden">
+        <div class="info"><strong>Religious and political leader:</strong> He guided people in worship and also led the city as a just ruler.</div>
+        <div class="info"><strong>Peace and treaties:</strong> He made agreements with different tribes and communities to protect peace and rights.</div>
+        <div class="info"><strong>Spread of Islam:</strong> Through his character and leadership, Islam spread across much of Arabia.</div>
+        <div class="say">Say: He showed how to lead with fairness and mercy.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide" data-index="6">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="title blend">Conquest of Mecca</div>
+        <div class="subtitle">Victory with forgiveness</div>
+      </div>
+      <div class="badge">Slide 7 / 9</div>
+    </div>
+    <div class="card-body">
+      <div class="col">
+        <div class="image-box">
+          <img id="img6" src="Slide6.png" alt="Conquest of Mecca">
+        </div>
+      </div>
+      <div class="col hidden">
+        <div class="info"><strong>Return to Mecca:</strong> He returned to Mecca with a strong yet peaceful army; there was no mass revenge.</div>
+        <div class="info"><strong>Forgiveness:</strong> He forgave many of his former enemies who had harmed him and the Muslims.</div>
+        <div class="info"><strong>Purifying the Kaaba:</strong> The Kaaba was cleansed of idols and dedicated to the worship of one God alone.</div>
+        <div class="say">Say: Instead of revenge, he chose forgiveness.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7 -->
+<div class="slide" data-index="7">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="title">Farewell Sermon & His Character</div>
+        <div class="subtitle">Final message and living example</div>
+      </div>
+      <div class="badge">Slide 8 / 9</div>
+    </div>
+    <div class="card-body">
+      <div class="col">
+        <div class="grid4">
+          <img src="Slide7(1).png" alt="">
+          <img src="Slide7(2).png" alt="">
+          <img src="Slide7(3).png" alt="">
+          <img src="Slide7(4).png" alt="">
+        </div>
+      </div>
+      <div class="col hidden">
+        <div class="info"><strong>Farewell Sermon (632 CE):</strong> He reminded people that all humans are equal, that women must be respected, and that Muslims must hold firmly to the Qur’an and his Sunnah.</div>
+        <div class="info"><strong>His character:</strong> Honest, kind, patient, forgiving, and fair — a living example of the Qur’an.</div>
+        <div class="say">Say: His character is an example for Muslims around the world.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8 -->
+<div class="slide" data-index="8">
+  <div class="card centered">
+    <div class="card-header">
+      <div>
+        <div class="title">Conclusion</div>
+        <div class="subtitle">A life that changed history</div>
+      </div>
+      <div class="badge">Slide 9 / 9</div>
+    </div>
+    <div class="card-body">
+      <div class="col hidden">
+        <div class="info"><strong>Key milestones:</strong> Born in 570 CE in Mecca, became a prophet at age 40, migrated to Medina, returned to Mecca, and delivered his Farewell Sermon in 632 CE.</div>
+        <div class="info"><strong>His mission:</strong> To call people to worship one God, live with justice, and show mercy to others.</div>
+        <div class="info"><strong>Legacy:</strong> His life remains a guide for Muslims around the world.</div>
+        <div class="say">Say: We can all learn from his patience, his kindness, and his trust in Allah.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button id="prevBtn">◀ Prev</button>
+  <button id="nextBtn">Next ▶</button>
+</div>
+<div class="nav-indicator" id="indicator">Slide 1 of 9 — Use ← → keys</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const indicator = document.getElementById('indicator');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  let current = 0;
+
+  function updateIndicator() {
+    indicator.textContent = `Slide ${current+1} of ${slides.length} — Use ← → keys`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === slides.length - 1;
+  }
+
+  function showSlide(index) {
+    slides.forEach(s => s.classList.remove('active'));
+    const slide = slides[index];
+    slide.classList.add('active');
+
+    // animate text column
+    const col = slide.querySelector('.col.hidden, .card-body .col.hidden, .card-body.hidden, .card-body .hidden');
+    if (col) {
+      col.classList.remove('fadeInUp');
+      void col.offsetWidth;
+      col.classList.add('fadeInUp');
+    }
+
+    // image rise on certain slides
+    const img = slide.querySelector('img');
+    if (img && [1,2,3,4,5,6].includes(index)) {
+      img.classList.remove('rise');
+      void img.offsetWidth;
+      img.classList.add('rise');
+    }
+
+    updateIndicator();
+  }
+
+  function next() {
+    if (current < slides.length - 1) {
+      current++;
+      showSlide(current);
+    }
+  }
+
+  function prev() {
+    if (current > 0) {
+      current--;
+      showSlide(current);
+    }
+  }
+
+  nextBtn.addEventListener('click', next);
+  prevBtn.addEventListener('click', prev);
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') next();
+    if (e.key === 'ArrowLeft') prev();
+  });
+
+  // initial text animation on slide 0
+  const firstCol = slides[0].querySelector('.col.hidden');
+  if (firstCol) {
+    firstCol.classList.add('fadeInUp');
+  }
+  updateIndicator();
+</script>
+
+</body>
+</html>
